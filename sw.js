@@ -2,7 +2,7 @@
 // Stratégie « réseau d'abord » : dès qu'il y a du réseau, on prend la dernière
 // version publiée (mises à jour immédiates) ; sinon on sert la copie en cache.
 
-const CACHE = 'kalou-btp-v5.4.1';
+const CACHE = 'kalou-btp-v5.5.0';
 const FICHIERS = [
     './',
     './index.html',
@@ -36,17 +36,20 @@ const FICHIERS = [
     './js/calc/ouvrages/complements.js',
     './js/calc/maison.js',
     './js/calc/cout.js',
+    './js/calc/devis.js',
     './js/ui/dom.js',
     './js/ui/form.js',
     './js/ui/resultats.js',
     './js/ui/liste-pdf.js',
+    './js/ui/devis-pdf.js',
     './js/ui/contour.js',
     './js/ui/pictos.js',
     './js/views/commun.js',
     './js/views/calculs.js',
     './js/views/maison.js',
     './js/views/chantiers.js',
-    './js/views/reglages.js'
+    './js/views/reglages.js',
+    './js/views/devis.js'
 ];
 
 self.addEventListener('install', e => {

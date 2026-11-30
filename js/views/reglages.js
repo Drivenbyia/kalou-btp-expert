@@ -1,4 +1,4 @@
-// Écran « Réglages » : sacs de ciment, option estimation entreprise, prix, sauvegarde.
+// Écran « Réglages » : sacs de ciment, mon entreprise (devis, factures), prix, estimation, sauvegarde.
 
 import { esc, fmt, num } from '../core/format.js';
 import { getReglages, setReglages, getPrix, setPrix, resetPrix, prixModifies, exporterDonnees, importerDonnees, listeChantiers, noterSauvegarde, derniereSauvegarde } from '../core/store.js';
@@ -6,7 +6,7 @@ import { MATERIAUX, CATEGORIES, PRIX_DEFAUT, libelle, unitePrix } from '../calc/
 import { toast, confirmer, partagerFichier } from '../ui/dom.js';
 import { entete, aller, APP_VERSION } from '../app.js';
 
-export function vueReglages(root) {
+export function vueReglages(root, params = {}) {
     entete({ titre: 'Réglages' });
     const r = getReglages();
     const ctx = { sacCiment: r.sacCiment };
@@ -25,29 +25,38 @@ export function vueReglages(root) {
             <p class="hint" style="margin-top:8px;font-size:13.5px">Tous les calculs comptent les sacs avec ce poids.</p>
         </div>
 
-        <p class="section-title">Sur mes listes en PDF</p>
-        <div class="card">
-            <p class="hint" style="font-size:13.5px;margin-bottom:10px">Écrits en haut de la liste envoyée en PDF, pour que le négociant ou l'ami sache qui appeler. Facultatif.</p>
-            <div class="f" style="margin-bottom:12px"><label for="r-nom">Mon nom</label><input class="txt" id="r-nom" data-txt="nom" placeholder="ex : Pascal Durand" autocomplete="name" value="${esc(r.nom)}"></div>
-            <div class="f"><label for="r-tel">Mon téléphone</label><input class="txt" id="r-tel" data-txt="tel" placeholder="ex : 06 12 34 56 78" inputmode="tel" autocomplete="tel" value="${esc(r.tel)}"></div>
+        <p class="section-title" id="entreprise">Mon entreprise (devis et factures)</p>
+        <div class="card form">
+            <p class="hint f" style="font-size:13.5px">Écrit sur les devis, les factures et les listes en PDF. Entreprise individuelle : « EI » est ajouté après ton nom.</p>
+            <div class="f"><label for="r-nom">Prénom et nom</label><input class="txt" id="r-nom" data-txt="nom" placeholder="ex : Pascal Durand" autocomplete="name" value="${esc(r.nom)}"></div>
+            <div class="f"><label for="r-nomco">Nom commercial <small style="font-weight:500">(facultatif)</small></label><input class="txt" id="r-nomco" data-txt="nomCo" placeholder="ex : Maçonnerie Durand" value="${esc(r.nomCo)}"></div>
+            <div class="f"><label for="r-adr">Adresse</label><textarea id="r-adr" data-txt="adresse" rows="2" placeholder="Rue&#10;Code postal Ville" autocomplete="street-address">${esc(r.adresse)}</textarea></div>
+            <div class="f"><label for="r-tel">Téléphone</label><input class="txt" id="r-tel" data-txt="tel" placeholder="06 12 34 56 78" inputmode="tel" autocomplete="tel" value="${esc(r.tel)}"></div>
+            <div class="f"><label for="r-mail">E-mail</label><input class="txt" id="r-mail" data-txt="email" inputmode="email" autocapitalize="off" autocomplete="email" value="${esc(r.email)}"></div>
+            <div class="f"><label for="r-siret">SIRET</label><input class="txt" id="r-siret" data-txt="siret" inputmode="numeric" placeholder="à remplir quand tu l'auras" value="${esc(r.siret)}">
+                <p class="aide">Vide : « en cours d'immatriculation » est écrit sur les devis.</p></div>
+            <div class="f"><button type="button" class="switch${r.franchise ? ' on' : ''}" data-toggle="franchise" role="switch" aria-checked="${r.franchise}"><span>Micro-entreprise : pas de TVA</span><i></i></button>
+                <p class="aide">${r.franchise ? '« TVA non applicable, art. 293 B du CGI » est écrit sur chaque document.' : `TVA facturée : ${fmt(r.tvaDoc, r.tvaDoc % 1 ? 1 : 0)} % proposé par défaut (modifiable sur chaque devis).`}</p></div>
+            ${r.franchise ? '' : `<div class="f"><span class="lab">TVA proposée</span>${seg('tvaDoc', [{ v: 5.5, l: '5,5 %' }, { v: 10, l: '10 %' }, { v: 20, l: '20 %' }], r.tvaDoc)}</div>`}
+            <div class="f"><label for="r-ass">Assurance décennale (assureur)</label><input class="txt" id="r-ass" data-txt="assureur" placeholder="ex : SMABTP" value="${esc(r.assureur)}"></div>
+            <div class="f"><label for="r-assn">N° de contrat</label><input class="txt" id="r-assn" data-txt="assuranceNum" value="${esc(r.assuranceNum)}"></div>
+            <div class="f"><label for="r-assz">Zone couverte</label><input class="txt" id="r-assz" data-txt="assuranceZone" value="${esc(r.assuranceZone)}"></div>
+            <div class="f"><label for="r-med">Médiateur de la consommation</label><input class="txt" id="r-med" data-txt="mediateur" placeholder="nom et site internet" value="${esc(r.mediateur)}">
+                <p class="aide">Obligatoire pour travailler chez des particuliers (adhésion à un médiateur).</p></div>
+            <div class="f"><label for="r-iban">IBAN <small style="font-weight:500">(facultatif, pour être payé par virement)</small></label><input class="txt" id="r-iban" data-txt="iban" autocapitalize="characters" value="${esc(r.iban)}"></div>
+            ${!r.siret || !r.assureur || !r.mediateur ? `<p class="f ent-warn">Pour envoyer de vraies factures, il faudra : ${[!r.siret && 'le SIRET', !r.assureur && 'l\'assurance décennale', !r.mediateur && 'un médiateur'].filter(Boolean).join(', ')}. En attendant, les devis se font quand même.</p>` : ''}
         </div>
 
-        <p class="section-title">Estimation de coût</p>
+        <p class="section-title">Mes prix (devis)</p>
         <div class="card">
-            <button type="button" class="switch${r.estimation ? ' on' : ''}" data-toggle="estimation" role="switch" aria-checked="${r.estimation}">
-                <span>Afficher une estimation « façon entreprise »</span><i></i>
-            </button>
-            <p class="hint" style="font-size:13.5px;margin-top:4px">Montre, sous chaque calcul et chaque chantier, le coût des matériaux et ce qu'une entreprise facturerait (main d'œuvre + marge + TVA). Juste un repère, aucun devis.</p>
-            ${r.estimation ? `
-            <div style="margin-top:10px">
-                <div class="set-row"><div class="tx"><b>Taux horaire d'un maçon</b><small>€ HT de l'heure</small></div><input inputmode="decimal" data-num="taux" value="${esc(String(r.taux).replace('.', ','))}"></div>
-                <div class="set-row"><div class="tx"><b>Marge sur les matériaux</b><small>% ajouté par l'entreprise</small></div><input inputmode="decimal" data-num="margeMat" value="${esc(String(r.margeMat).replace('.', ','))}"></div>
-                <div class="set-row" style="display:block"><div class="tx" style="margin-bottom:8px"><b>TVA</b><small>Rénovation 10 %, neuf 20 % (la maison neuve est toujours à 20 %)</small></div>
-                    ${seg('tva', [{ v: 10, l: '10 % rénovation' }, { v: 20, l: '20 % neuf' }], r.tva)}</div>
-            </div>
+            <div class="set-row"><div class="tx"><b>Taux horaire</b><small>€ de l'heure${r.franchise ? '' : ' HT'}, main d'œuvre</small></div><input inputmode="decimal" data-num="taux" value="${esc(String(r.taux).replace('.', ','))}"></div>
+            <div class="set-row"><div class="tx"><b>Marge sur les matériaux</b><small>% ajouté au prix d'achat</small></div><input inputmode="decimal" data-num="margeMat" value="${esc(String(r.margeMat).replace('.', ','))}"></div>
+            <div class="set-row"><div class="tx"><b>Devis valable</b><small>jours</small></div><input inputmode="numeric" data-num="validite" value="${esc(String(r.validite))}"></div>
+            <div class="set-row"><div class="tx"><b>Acompte à la signature</b><small>% du devis (0 = aucun)</small></div><input inputmode="decimal" data-num="acompte" value="${esc(String(r.acompte))}"></div>
+            <div class="set-row"><div class="tx"><b>Facture à payer sous</b><small>jours</small></div><input inputmode="numeric" data-num="echeance" value="${esc(String(r.echeance))}"></div>
             <details class="more" style="margin-top:6px">
-                <summary>Prix des matériaux (${Object.keys(MATERIAUX).length})</summary>
-                <p class="hint" style="font-size:13.5px;margin:4px 0 8px">Prix TTC indicatifs (négoce Dordogne). Mets ceux de ton fournisseur : la case devient orange.</p>
+                <summary>Prix d'achat des matériaux (${Object.keys(MATERIAUX).length})</summary>
+                <p class="hint" style="font-size:13.5px;margin:4px 0 8px">Prix TTC indicatifs (négoce Dordogne). Mets ceux de ton fournisseur : la case devient orange. Le devis ajoute ta marge.</p>
                 ${CATEGORIES.map(cat => `
                     <details class="more"><summary>${esc(cat.l)}</summary>
                     ${Object.entries(MATERIAUX).filter(([, m]) => m.cat === cat.id).map(([k]) => `
@@ -55,7 +64,18 @@ export function vueReglages(root) {
                         <input inputmode="decimal" data-prix="${k}" class="${modifs.has(k) ? 'mod' : ''}" value="${esc(String(prix[k]).replace('.', ','))}"></div>`).join('')}
                     </details>`).join('')}
                 <button class="btn btn-light btn-block btn-sm" id="reset-prix" style="margin-top:12px">Remettre tous les prix par défaut</button>
-            </details>` : ''}
+            </details>
+        </div>
+
+        <p class="section-title">Estimation de coût</p>
+        <div class="card">
+            <button type="button" class="switch${r.estimation ? ' on' : ''}" data-toggle="estimation" role="switch" aria-checked="${r.estimation}">
+                <span>Afficher une estimation « façon entreprise »</span><i></i>
+            </button>
+            <p class="hint" style="font-size:13.5px;margin-top:4px">Montre, sous chaque calcul et chaque chantier, le coût des matériaux et le prix avec main d'œuvre, marge et TVA. Un repère rapide ; pour le client, fais un devis.</p>
+            ${r.estimation ? `
+            <div class="set-row" style="display:block;margin-top:8px"><div class="tx" style="margin-bottom:8px"><b>TVA de l'estimation</b><small>Rénovation 10 %, neuf 20 % (la maison neuve est toujours à 20 %)</small></div>
+                ${seg('tva', [{ v: 10, l: '10 % rénovation' }, { v: 20, l: '20 % neuf' }], r.tva)}</div>` : ''}
         </div>
 
         <p class="section-title">Sauvegarde</p>
@@ -101,18 +121,21 @@ export function vueReglages(root) {
         toast('Réglage enregistré');
         aller('#/reglages', { remplacer: true });
     }));
-    // Interrupteur estimation
-    root.querySelector('[data-toggle="estimation"]').addEventListener('click', () => {
-        const on = !getReglages().estimation;
-        setReglages({ estimation: on });
-        toast(on ? 'Estimation de coût activée' : 'Estimation de coût masquée');
-        aller('#/reglages', { remplacer: true });
-    });
-    // Nom, téléphone (PDF)
+    // Interrupteurs (estimation, franchise de TVA)
+    root.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
+        const k = b.dataset.toggle;
+        const on = !getReglages()[k];
+        setReglages({ [k]: on });
+        toast(k === 'estimation' ? (on ? 'Estimation de coût activée' : 'Estimation de coût masquée') : (on ? 'Pas de TVA (micro-entreprise)' : 'TVA facturée sur les nouveaux devis'));
+        aller(k === 'franchise' ? '#/reglages?s=entreprise' : '#/reglages', { remplacer: true });
+    }));
+    // Mon entreprise
     root.querySelectorAll('[data-txt]').forEach(inp => inp.addEventListener('change', () => {
-        setReglages({ [inp.dataset.txt]: inp.value.trim().slice(0, 80) });
+        const max = inp.dataset.txt === 'adresse' ? 200 : 120;
+        setReglages({ [inp.dataset.txt]: inp.value.trim().slice(0, max) });
         toast('Enregistré');
     }));
+    if (params.s === 'entreprise') setTimeout(() => root.querySelector('#entreprise')?.scrollIntoView({ block: 'start' }), 30);
     // Taux, marge
     root.querySelectorAll('[data-num]').forEach(inp => inp.addEventListener('change', () => {
         const x = num(inp.value);

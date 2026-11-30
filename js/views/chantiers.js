@@ -1,12 +1,12 @@
 // Écran « Chantiers » : liste des chantiers, détail (ouvrages + liste de courses).
 
-import { esc } from '../core/format.js';
+import { esc, fmt } from '../core/format.js';
 import { OUVRAGES_PAR_ID, calculer } from '../calc/ouvrages.js';
 import { calculerMaison } from '../calc/maison.js';
 import {
     listeChantiers, getChantier, creerChantier, majChantier, supprimerChantier, supprimerItem, ctxCalcul,
     restaurerItem, restaurerChantier, ajouterItem, ajouterLibre, supprimerLibre, derniereSauvegarde, getReglages,
-    enregistrerPiece, supprimerPiece
+    enregistrerPiece, supprimerPiece, listeDocs
 } from '../core/store.js';
 import { CHAMPS_PIECE, DEF_PIECE, POUR_PIECE, dejaCompte, valeursPiece, nomPiece, resumePiece, normaliser, DEF_ELEC_PIECE, metre } from '../calc/pieces.js';
 import { valider, valeursDefaut } from '../calc/ouvrages.js';
@@ -17,6 +17,8 @@ import { pdfListe } from '../ui/liste-pdf.js';
 import { htmlKpis, htmlLignes, htmlCout, consolider, parCategorie, htmlLigne, texteListe } from '../ui/resultats.js';
 import { aller, entete, retourVers, garderSortie, armerGarde } from '../app.js';
 import { barreActions } from './commun.js';
+import { nouveauDevisChantier } from './devis.js';
+import { TYPES_DOC, totaux, statut } from '../calc/devis.js';
 
 // ─── Liste ──────────────────────────────────────────────────────────────────
 
@@ -80,7 +82,7 @@ export function calculerItem(item, ctx, ch = null) {
  * achete[cle] = quantité achetée (en unités d'achat). Si la quantité nécessaire
  * augmente ensuite (nouvel ouvrage), la ligne se décoche et affiche le reste à prendre.
  */
-function donneesListe(ch, ctx) {
+export function donneesListe(ch, ctx) {
     const calc = ch.items.map(it => ({ it, ...calculerItem(it, ctx, ch) }));
     const toutes = consolider([...calc.flatMap(c => c.lignes), ...(ch.libres || []).map(a => ({ l: a.l, q: a.q, u: a.u }))]);
     const achete = ch.achete || {};
@@ -170,7 +172,13 @@ export function vueChantier(root, id, params) {
                 </div>`}
             <div class="row" style="margin-top:12px">
                 <button class="btn btn-light" data-go="#/maison?ch=${esc(ch.id)}">🏡 Maison neuve</button>
+                ${ch.items.length || libres.length ? '<button class="btn btn-ghost" id="faire-devis">📝 Faire un devis</button>' : ''}
             </div>
+            ${(() => {
+                const docs = listeDocs().filter(d => d.chantierId === ch.id);
+                return docs.length ? `<p class="section-title">Devis et factures</p>${docs.map(d => `<button class="card ch-card" data-go="#/doc/${esc(d.id)}">
+                    <span class="av">${TYPES_DOC[d.type].ic}</span><span class="tx"><b>${esc(TYPES_DOC[d.type].l)} ${esc(d.num || '(brouillon)')}</b><small>${esc(statut(d).l)} · ${fmt(totaux(d).net, 2)} €</small></span><span class="chev">${ICONES.chev}</span></button>`).join('')}` : '';
+            })()}
             ${htmlCout(toutes, heures, ctx, tva)}
             <p class="section-title">Notes</p>
             <div class="card f"><textarea id="notes" placeholder="Adresse, téléphone du client, accès, à ne pas oublier…">${esc(ch.notes || '')}</textarea></div>`;
@@ -192,6 +200,8 @@ export function vueChantier(root, id, params) {
             } });
         }));
         contenu.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => aller(b.dataset.go)));
+        const fd = contenu.querySelector('#faire-devis');
+        if (fd) fd.addEventListener('click', () => nouveauDevisChantier(ch.id));
         contenu.querySelectorAll('[data-dup]').forEach(b => b.addEventListener('click', () => {
             const it = ch.items.find(x => x.id === b.dataset.dup);
             if (!it) return;
@@ -475,6 +485,7 @@ function menu(ch) {
         <h2>${esc(ch.nom)}</h2>
         <button class="opt" data-m="renommer"><span style="font-size:22px">✏️</span><span><b>Renommer</b></span></button>
         <button class="opt" data-m="partager"><span style="font-size:22px">📤</span><span><b>Envoyer la liste de courses</b><small>En PDF ou par message (SMS, WhatsApp, mail…)</small></span></button>
+        <button class="opt" data-m="devis"><span style="font-size:22px">📝</span><span><b>Faire un devis</b><small>Main d'œuvre et matériaux de ce chantier</small></span></button>
         <button class="opt" data-m="supprimer" style="border-color:#F5C2C2"><span style="font-size:22px">🗑️</span><span><b style="color:var(--danger)">Supprimer le chantier</b></span></button>
     `, root => {
         root.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', async () => {
@@ -485,6 +496,8 @@ function menu(ch) {
                 if (nom) { majChantier(ch.id, c => { c.nom = nom; }); aller(location.hash, { remplacer: true }); }
             } else if (m === 'partager') {
                 apresFeuille(() => envoyerListe(ch.id));
+            } else if (m === 'devis') {
+                apresFeuille(() => nouveauDevisChantier(ch.id));
             } else if (m === 'supprimer') {
                 if (await confirmer('Supprimer ce chantier ?', `« ${ch.nom} » et ses ${ch.items.length} ouvrage(s) seront effacés.`, 'Supprimer', true)) {
                     const copie = getChantier(ch.id);

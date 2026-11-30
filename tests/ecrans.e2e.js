@@ -44,7 +44,7 @@ const pasDeDebordement = p => p.evaluate(() => document.documentElement.scrollWi
 
 test('accueil, chantiers, réglages : affichage sans erreur', async () => {
     const p = await page();
-    for (const ecran of ['#/', '#/chantiers', '#/reglages', '#/maison']) {
+    for (const ecran of ['#/', '#/chantiers', '#/reglages', '#/maison', '#/devis', '#/devis?f=factures']) {
         await p.goto(base + ecran);
         await p.waitForSelector('main .card, main .tile, main .hero, main p', { timeout: 5000 });
         assert.ok(!(await p.textContent('main')).includes('Oups'), ecran);
@@ -240,4 +240,67 @@ test('ordinateur (1440 px) : saisie et résultat côte à côte, pas de déborde
     assert.ok(r.x > f.x + 300 && Math.abs(r.y - f.y) < 60, 'résultat à droite de la saisie');
     assert.deepEqual(erreurs, []);
     await b.close();
+});
+
+test('devis depuis un chantier → PDF → accepté → acompte → facture validée et payée', async () => {
+    const p = await page();
+    // Mon entreprise
+    await p.goto(base + '#/reglages?s=entreprise');
+    await p.fill('#r-nom', 'Pascal Durand'); await p.press('#r-nom', 'Tab');
+    await p.fill('#r-adr', '12 rue des Pierres\n24000 Périgueux'); await p.press('#r-adr', 'Tab');
+    assert.ok(await pasDeDebordement(p), 'réglages déborde');
+    // Chantier avec une dalle
+    await p.goto(base + '#/calc/dalle');
+    await p.waitForSelector('.line');
+    await p.click('#actionbar [data-act="ajouter"]');
+    await p.click('[data-new]');
+    await p.fill('#sheet-txt', 'Garage Martin');
+    await p.click('[data-r="1"]');
+    await p.click('#actionbar [data-act="voir-ch"]');
+    await p.waitForFunction(() => location.hash.startsWith('#/chantier/'), null, { timeout: 5000 });
+    // Devis préparé, matériaux ligne par ligne
+    await p.click('#faire-devis');
+    await p.click('[data-det="1"]');
+    await p.waitForFunction(() => location.hash.startsWith('#/doc/'), null, { timeout: 5000 });
+    await p.waitForSelector('.dl');
+    assert.ok((await p.$$('.dl')).length >= 4, 'lignes main d\'œuvre + fournitures');
+    assert.match(await p.textContent('#totaux'), /TVA non applicable/);
+    assert.ok(await pasDeDebordement(p), 'devis déborde');
+    await p.fill('#c-nom', 'M. Martin');
+    await p.click('[data-add="dep"]');
+    await p.fill('.dl:last-child [data-f="pu"]', '30');
+    // Envoi : avertissements (SIRET, assurance) puis PDF
+    await p.click('#actionbar [data-act="envoyer"]');
+    await p.waitForSelector('.sheet [data-r="1"]');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.sheet [data-r="1"]')]);
+    assert.equal(dl.suggestedFilename(), `Devis D-${new Date().getFullYear()}-001 - M. Martin.pdf`);
+    const pdf = await readFile(await dl.path());
+    assert.equal(pdf.subarray(0, 8).toString('latin1'), '%PDF-1.4');
+    await p.waitForSelector('[data-suite="accepte"]', { timeout: 5000 });
+    // Accepté, acompte validé puis payé
+    await p.click('[data-suite="accepte"]');
+    await p.click('[data-suite="acompte"]');
+    await p.waitForSelector('#actionbar [data-act="valider"]');
+    await p.fill('#d-real', 'décembre');
+    await p.click('#actionbar [data-act="valider"]');
+    await p.click('.sheet [data-r="1"]');
+    await p.waitForSelector('#actionbar [data-act="payer"]', { timeout: 5000 });
+    assert.match(await p.textContent('main'), /F-\d{4}-001/);
+    await p.click('#actionbar [data-act="payer"]');
+    await p.click('.sheet [data-r="1"]');
+    await p.waitForSelector('.banner.ok', { timeout: 5000 });
+    // Facture finale : acompte déduit
+    await p.goto(base + '#/devis');
+    await p.click('.doc-card');
+    await p.click('[data-suite="facture"]');
+    await p.waitForSelector('#d-real');
+    assert.match(await p.textContent('#totaux'), /Reste à payer/);
+    // Liste des factures
+    await p.goto(base + '#/devis?f=factures');
+    await p.waitForSelector('.doc-card');
+    assert.equal((await p.$$('.doc-card')).length, 2);
+    assert.match(await p.textContent('main'), /Encaissé/);
+    assert.ok(await pasDeDebordement(p));
+    assert.deepEqual(p.erreurs, []);
+    await p.context().close();
 });

@@ -13,7 +13,9 @@ const K = {
     migre:     'kalou_migre_v4',
     sauvegarde:'kalou_derniere_sauvegarde',
     recents:   'kalou_recents_v4',
-    accueil:   'kalou_accueil_vu'
+    accueil:   'kalou_accueil_vu',
+    docs:      'kalou_docs_v1',          // devis, factures, acomptes, avoirs
+    compteurs: 'kalou_compteurs_v1'      // dernier numéro par série et par année (D2026, F2026, A2026)
 };
 const ANCIENS = { historique: 'kalou_btp_v3', devis: 'kalou_devis_v1' };
 
@@ -38,8 +40,23 @@ export const REGLAGES_DEFAUT = {
     taux: 45,             // € HT de l'heure (artisan maçon, Dordogne)
     margeMat: 15,         // % ajouté sur les matériaux par une entreprise
     tva: 10,              // % (rénovation 10, neuf 20 — la maison neuve force 20)
-    nom: '',              // écrit sur la liste en PDF
-    tel: ''
+    nom: '',              // écrit sur la liste en PDF, les devis et les factures
+    tel: '',
+    // Mon entreprise (entreprise individuelle) — devis et factures
+    nomCo: '',            // nom commercial (facultatif)
+    adresse: '',          // rue, code postal, ville
+    email: '',
+    siret: '',            // vide tant qu'il n'est pas attribué
+    franchise: true,      // micro-entreprise : TVA non applicable, art. 293 B du CGI
+    tvaDoc: 10,           // taux proposé si la TVA est facturée
+    assureur: '',         // assurance décennale
+    assuranceNum: '',
+    assuranceZone: 'France métropolitaine',
+    mediateur: '',        // médiateur de la consommation (clients particuliers)
+    iban: '',
+    validite: 90,         // jours de validité d'un devis
+    acompte: 30,          // % demandé à la signature
+    echeance: 30          // jours pour payer une facture
 };
 
 export function getReglages() {
@@ -182,6 +199,87 @@ export function supprimerItem(chantierId, itemId) {
     majChantier(chantierId, c => { c.items = c.items.filter(x => x.id !== itemId); });
 }
 
+// ─── Devis et factures ────────────────────────────────────────────────────────
+// Numéros : D-2026-001 (devis), F-2026-001 (factures et acomptes, une seule suite sans trou),
+// A-2026-001 (avoirs). Une facture reçoit son numéro quand on la valide, puis ne change plus.
+
+export const listeDocs = () => lire(K.docs, []);
+export const getDoc = id => listeDocs().find(d => d.id === id) || null;
+const sauverDocs = l => ecrire(K.docs, l);
+
+/** Prochain numéro d'une série (sans le réserver). */
+export function numeroSuivant(prefixe, annee = new Date().getFullYear()) {
+    const c = lire(K.compteurs, {});
+    const cle = `${prefixe}${annee}`;
+    // Sécurité : jamais en dessous d'un numéro déjà utilisé (sauvegarde restaurée…)
+    const max = listeDocs().reduce((m, d) => {
+        const r = String(d.num || '').match(new RegExp(`^${prefixe}-${annee}-(\\d+)$`));
+        return r ? Math.max(m, Number(r[1])) : m;
+    }, 0);
+    const n = Math.max(c[cle] || 0, max) + 1;
+    return { cle, n, num: `${prefixe}-${annee}-${String(n).padStart(3, '0')}` };
+}
+function reserverNumero(prefixe, annee) {
+    const s = numeroSuivant(prefixe, annee);
+    const c = lire(K.compteurs, {});
+    c[s.cle] = s.n;
+    ecrire(K.compteurs, c);
+    return s.num;
+}
+
+/** Crée un document. Un devis reçoit son numéro tout de suite ; une facture, à sa validation. */
+export function creerDoc(doc) {
+    const d = { ...doc, id: uid(), cree: Date.now(), maj: Date.now() };
+    if (d.type === 'devis' && !d.num) d.num = reserverNumero('D', Number(String(d.date).slice(0, 4)) || new Date().getFullYear());
+    const l = listeDocs();
+    l.unshift(d);
+    sauverDocs(l);
+    return d;
+}
+
+/** Modifie un document (refusé pour une facture validée, sauf le paiement). */
+export function majDoc(id, fn, { force = false } = {}) {
+    const l = listeDocs();
+    const i = l.findIndex(d => d.id === id);
+    if (i < 0) return null;
+    const d = l[i];
+    if (d.type !== 'devis' && d.statut === 'emise' && !force) return null;
+    fn(d);
+    d.maj = Date.now();
+    sauverDocs(l);
+    return d;
+}
+
+/** Valide une facture / un acompte / un avoir : numéro définitif, plus modifiable. */
+export function validerDoc(id) {
+    const d0 = getDoc(id);
+    if (!d0 || d0.type === 'devis' || d0.statut === 'emise') return d0;
+    const annee = Number(String(d0.date).slice(0, 4)) || new Date().getFullYear();
+    const num = reserverNumero(d0.type === 'avoir' ? 'A' : 'F', annee);
+    return majDoc(id, d => { d.num = num; d.statut = 'emise'; d.emise = Date.now(); });
+}
+
+/** Supprime un document. Une facture validée ne se supprime jamais (on fait un avoir). */
+export function supprimerDoc(id) {
+    const d = getDoc(id);
+    if (!d || (d.type !== 'devis' && d.statut === 'emise')) return false;
+    sauverDocs(listeDocs().filter(x => x.id !== id));
+    return true;
+}
+export function restaurerDoc(doc) {
+    sauverDocs([doc, ...listeDocs().filter(x => x.id !== doc.id)]);
+}
+
+/** Clients déjà utilisés (le plus récent d'abord), pour les reprendre. */
+export function clientsConnus() {
+    const vus = new Map();
+    listeDocs().forEach(d => {
+        const n = String(d.client?.nom || '').trim();
+        if (n && !vus.has(n.toLowerCase())) vus.set(n.toLowerCase(), d.client);
+    });
+    return Array.from(vus.values());
+}
+
 // ─── Migration des anciennes données (v3 : historique + devis) ───────────────
 
 const INTERMEDIAIRE = /^(volume|surface|terre|terrassement|mortier|gravats)/i;
@@ -269,6 +367,16 @@ export function importerDonnees(obj) {
     }
     if (s[K.reglages]) ecrire(K.reglages, { ...getReglages(), ...s[K.reglages] });
     if (s[K.prix]) ecrire(K.prix, { ...lire(K.prix, {}), ...s[K.prix] });
+    if (Array.isArray(s[K.docs])) {
+        const parId = new Map(listeDocs().map(d => [d.id, d]));
+        s[K.docs].forEach(d => { if (d && d.id && !(parId.get(d.id)?.statut === 'emise')) parId.set(d.id, d); });
+        sauverDocs(Array.from(parId.values()).sort((a, b) => (b.cree || 0) - (a.cree || 0)));
+    }
+    if (s[K.compteurs] && typeof s[K.compteurs] === 'object') {
+        const c = lire(K.compteurs, {});
+        Object.entries(s[K.compteurs]).forEach(([k, v]) => { c[k] = Math.max(c[k] || 0, Number(v) || 0); });
+        ecrire(K.compteurs, c);
+    }
     // Ancienne sauvegarde (v3) : on rejoue la conversion
     if (!s[K.chantiers] && (s[ANCIENS.historique] || s[ANCIENS.devis])) {
         const avant = listeChantiers().length;

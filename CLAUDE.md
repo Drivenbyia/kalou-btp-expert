@@ -10,10 +10,10 @@
   encore beaucoup de chantiers (gros œuvre, rénovation de bâti ancien en pierre, un peu de second
   œuvre) pour des amis et connaissances. Il utilise l'appli **sur son téléphone, sur le chantier**
   (dehors, au soleil, mains sales) et aussi sur un **iMac** (Safari).
-- Il **n'a pas d'entreprise** : l'appli sert à **calculer les quantités de matériaux** et à faire
-  la **liste de courses** pour le négociant. **Pas de devis, pas de factures, pas de prix affichés.**
-- Exception voulue : une option **« Estimation façon entreprise »** (Réglages, désactivée par défaut)
-  montre ce qu'une entreprise facturerait (matériaux + main d'œuvre + marge + TVA), pour se faire une idée.
+- Depuis 5.5.0, il passe en **entreprise individuelle** (micro-entreprise, **franchise de TVA** par défaut, pas encore
+  de SIRET) : l'appli calcule les quantités, fait la **liste de courses**, et fait aussi ses **devis et factures**
+  (onglet « Devis » : main d'œuvre + fournitures, PDF, acompte, facture, avoir, paiement, chiffre d'affaires encaissé).
+- Option **« Estimation façon entreprise »** (Réglages, désactivée par défaut) : simple repère sous les calculs.
 
 ## Principes à respecter
 
@@ -24,6 +24,7 @@
 - **Rigueur métier** : dosages et ratios conformes aux DTU (13.1, 20.1, 21, 26.1, 26.2, 25.41, 25.42,
   45.11, 52.2, 51.2, 59.1). Ajouter des **avertissements de sécurité** quand c'est de la structure
   (bureau d'études, DICT, blindage, sol argileux, pas de ciment sur pierre ancienne…).
+- Devis / factures : ne jamais permettre de modifier ou supprimer une facture validée, ni de réutiliser un numéro.
 - Toute modification de calcul doit être **vérifiée** (tests + parcours navigateur) avant mise en ligne.
 - Champs : toujours dire **d'où à où mesurer** et ce qui est compris (aide sous le champ).
 
@@ -54,6 +55,9 @@
 | `js/calc/pieces.js` | pièces d'un chantier (champs, métré, ce qu'on calcule pour une pièce, vers électricité / plomberie / VMC) |
 | `js/calc/maison.js` | assistant **Maison neuve** lot par lot ; rectangle ou **forme libre** (périmètre, surface, angles, blocs de toit, largeur) |
 | `js/calc/cout.js` | estimation façon entreprise (option) |
+| `js/calc/devis.js` | devis / factures (pur) : totaux, TVA ou franchise 293 B, devis depuis un chantier (MO par ouvrage = heures × taux, fournitures = prix catalogue TTC × (1 + marge), ÷ 1,2 si TVA), acompte, facture (acomptes validés déduits), avoir, statuts, contrôles avant envoi |
+| `js/ui/devis-pdf.js` | PDF devis / facture / acompte / avoir : « Nom EI », SIRET (ou « en cours d'immatriculation »), client, objet, lieu, lignes + sous-totaux par partie, totaux, conditions, pénalités (+ 40 € si client pro), décennale, médiateur, IBAN, « bon pour accord » |
+| `js/views/devis.js` | écrans `#/devis` (onglets Devis / Factures, à encaisser, encaissé de l'année) et `#/doc/<id>` (éditeur auto-enregistré, facture validée en lecture seule) |
 | `js/core/store.js` | localStorage : réglages, prix, chantiers, saisies, migration v3→v4, sauvegarde JSON |
 | `js/ui/` | `dom.js` (toast avec « Annuler », feuilles du bas liées à l'historique, partage), `form.js` (champs num / choix / oui / texte, demi-largeurs appariées), `resultats.js` (listes, consolidation par référence, comparatif, texte de partage), `contour.js` (aide « tour de la maison »), `pictos.js` (pictos SVG des tuiles) |
 | `js/core/pdf.js` | mini-générateur PDF maison (A4, Helvetica/WinAnsi, traits) — aucune dépendance |
@@ -61,6 +65,7 @@
 | `js/views/` | écrans Calculs (accueil par familles `#/?f=<famille>`, calculateur), Maison, Chantiers, Réglages |
 | `tests/calculs.test.js` | `npm test` (node --test) : dosages, cohérence de tous les calculateurs, maison, forme libre |
 | `tests/pdf.test.js` | `npm test` : PDF valide (xref, flux), accents, pagination, nom de fichier |
+| `tests/devis.test.js` | `npm test` : totaux, TVA, devis depuis un chantier, acompte/facture/avoir, numérotation, sauvegarde, PDF |
 | `tests/pwa.test.js` | `npm test` : chaque fichier JS/CSS est dans `sw.js`, `APP_VERSION` = nom du cache |
 | `tests/ecrans.e2e.js` | `npm run test:ecrans` : Chromium à 360 px, tous les écrans et calculateurs, menuiseries, enregistrement d'un chantier, zéro erreur JS, pas de débordement |
 | `.github/workflows/ci.yml` | tests à chaque PR ; mise en ligne GitHub Pages depuis `main` |
@@ -131,6 +136,12 @@
 
 - `kalou_chantiers_v4` : `{ id, nom, notes, items[], achete{ clé: quantité achetée }, libres[] }`.
   Un item garde l'ouvrage + les valeurs saisies et est **recalculé** à l'affichage avec les formules actuelles.
+- `kalou_docs_v1` : devis, factures, acomptes, avoirs (`js/calc/devis.js` décrit la forme). `kalou_compteurs_v1` :
+  dernier numéro par série et année (`D2026`, `F2026`, `A2026`). Devis numéroté à la création ; facture / acompte
+  (suite **F** unique, sans trou) et avoir (suite **A**) numérotés **à la validation**, puis **ni modifiables ni
+  supprimables** (seul le paiement change, `majDoc(…, { force: true })`) ; une erreur se corrige par un avoir.
+- Réglages « Mon entreprise » : `nom` (+ « EI »), `nomCo`, `adresse`, `tel`, `email`, `siret`, `franchise`, `tvaDoc`,
+  `assureur`, `assuranceNum`, `assuranceZone`, `mediateur`, `iban`, `validite`, `acompte`, `echeance`, `taux`, `margeMat`.
 - `kalou_reglages_v4`, `kalou_prix_v4`, `kalou_saisies_v4` (dont `maison_contour`), `kalou_derniere_sauvegarde`.
 - Anciennes clés v3 (`kalou_btp_v3`, `kalou_devis_v1`) converties une fois en chantiers, **jamais effacées**.
 
@@ -168,6 +179,7 @@
 | 5.3.0 | #24 | **Pièces dans le chantier** (rénovation) : on mesure chaque pièce une fois, puis sol, murs, plafond, portes calculés avec ses mesures ; les calculs suivent si on change les mesures ; électricité et VMC à partir des pièces |
 | 5.4.0 | #25 | Questions posées avant de coder. **Toute la maison** (rénovation) à partir des pièces : doublage des murs donnant dehors, cloisons (total maison), plafonds, sols par niveau, peinture, électricité, plomberie, ballon, clim, VMC ; pièces enrichies (niveau, surface seule, murs extérieurs, électricité et plomberie de la pièce) ; consommables sans doublon |
 | 5.4.1 | #26 | Pièce : « Isoler les murs » et « Doublage placo » grisés l'un par l'autre (laine et placo pas comptés deux fois) ; Toute la maison : pièces à cocher par travail |
+| 5.5.0 | — | **Devis et factures** (entreprise individuelle, franchise de TVA) : onglet Devis, devis depuis un chantier ou vide, PDF avec mentions obligatoires, accepté / acompte / facture / avoir / payée, numérotation sans trou, « Mon entreprise » et « Mes prix » dans Réglages |
 | 5.0.0 | #20 | Lot 3 : **Isoler un mur ou des rampants** (R visé, 6 isolants comparés, bâti ancien), **Douche à l'italienne**, **Plomberie** par appareil, **Pièce complète** (une saisie → murs, plafond, sol, plinthes) |
 
 Projet en cours chez l'utilisateur : maison en Z (plan ≈ 58 m de tour, 134 m² au sol, 8 angles,
