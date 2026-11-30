@@ -8,9 +8,10 @@ import { vueListe, vueCalcul } from './views/calculs.js';
 import { vueMaison } from './views/maison.js';
 import { vueChantiers, vueChantier } from './views/chantiers.js';
 import { vueReglages } from './views/reglages.js';
+import { vueDocs, vueDoc, enregistrerEnAttente } from './views/devis.js';
 import { barreActions } from './views/commun.js';
 
-export const APP_VERSION = '5.4.1';
+export const APP_VERSION = '5.5.0';
 
 const main = () => document.getElementById('vue');
 let _profondeur = 0;          // pages ouvertes depuis le lancement (pour « retour »)
@@ -101,6 +102,7 @@ function ongletActif(nom) {
 }
 
 function rendre() {
+    try { enregistrerEnAttente(); } catch (e) { console.error(e); }
     oublierFeuille();
     cacherToast();
     _garde.active = false; _garde.estModifie = null;
@@ -119,6 +121,8 @@ function rendre() {
         else if (p0 === 'chantiers'){ ongletActif('chantiers'); vueChantiers(root, params); }
         else if (p0 === 'chantier') { ongletActif('chantiers'); vueChantier(root, p1, params); }
         else if (p0 === 'reglages') { ongletActif('reglages'); vueReglages(root, params); }
+        else if (p0 === 'devis')    { ongletActif('devis'); vueDocs(root, params); }
+        else if (p0 === 'doc')      { ongletActif('devis'); vueDoc(root, p1, params); }
         else aller('#/', { remplacer: true });
     } catch (e) {
         console.error(e);
@@ -161,6 +165,8 @@ function demarrer() {
         }
     });
     window.addEventListener('hashchange', () => { _navInterne = false; rendre(); });
+    // Téléphone mis en veille / appli fermée : la saisie en cours est écrite
+    document.addEventListener('visibilitychange', () => { if (document.hidden) enregistrerEnAttente(); });
 
     try {
         const nb = migrer();
