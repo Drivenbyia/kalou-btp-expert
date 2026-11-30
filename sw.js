@@ -2,7 +2,7 @@
 // Stratégie « réseau d'abord » : dès qu'il y a du réseau, on prend la dernière
 // version publiée (mises à jour immédiates) ; sinon on sert la copie en cache.
 
-const CACHE = 'kalou-btp-v5.5.0';
+const CACHE = 'kalou-btp-v5.5.1';
 const FICHIERS = [
     './',
     './index.html',
@@ -53,7 +53,8 @@ const FICHIERS = [
 ];
 
 self.addEventListener('install', e => {
-    e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+    // « reload » : copie prise sur le serveur, jamais dans le cache du navigateur (versions mélangées)
+    e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 // Seulement nos anciens caches : sur github.io, l'adresse est partagée avec d'autres sites.
@@ -68,8 +69,11 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
     const req = e.request;
     if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+    // « no-cache » : toujours redemander au serveur s'il y a plus récent. Sinon le navigateur
+    // peut mélanger une page neuve avec d'anciens fichiers (style, code) gardés quelques minutes.
+    const frais = req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(req, { cache: 'no-cache' });
     e.respondWith(
-        fetch(req)
+        fetch(frais)
             .then(rep => {
                 if (rep && rep.ok) {
                     const copie = rep.clone();

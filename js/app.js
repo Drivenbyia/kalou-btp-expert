@@ -11,7 +11,7 @@ import { vueReglages } from './views/reglages.js';
 import { vueDocs, vueDoc, enregistrerEnAttente } from './views/devis.js';
 import { barreActions } from './views/commun.js';
 
-export const APP_VERSION = '5.5.0';
+export const APP_VERSION = '5.5.1';
 
 const main = () => document.getElementById('vue');
 let _profondeur = 0;          // pages ouvertes depuis le lancement (pour « retour »)
@@ -135,8 +135,12 @@ function rendre() {
 
 function demarrer() {
     // Menu du bas
-    document.querySelectorAll('.tab').forEach(t => {
-        t.innerHTML = `<span class="tab-ic">${ICONES[t.dataset.icon]}</span><span>${t.dataset.label}</span>`;
+    // Le nombre de colonnes suit le nombre d'onglets (même si un ancien style est encore en mémoire)
+    const tabs = document.querySelectorAll('.tab');
+    const barre = document.querySelector('.tabbar');
+    if (barre) barre.style.gridTemplateColumns = `repeat(${tabs.length}, minmax(0, 1fr))`;
+    tabs.forEach(t => {
+        t.innerHTML = `<span class="tab-ic">${ICONES[t.dataset.icon] || ''}</span><span>${t.dataset.label || ''}</span>`;
         t.addEventListener('click', () => {
             const cible = t.dataset.href;
             _profondeur = 0;

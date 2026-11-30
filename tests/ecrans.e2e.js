@@ -49,6 +49,10 @@ test('accueil, chantiers, réglages : affichage sans erreur', async () => {
         await p.waitForSelector('main .card, main .tile, main .hero, main p', { timeout: 5000 });
         assert.ok(!(await p.textContent('main')).includes('Oups'), ecran);
         assert.ok(await pasDeDebordement(p), `${ecran} : déborde en largeur`);
+        // Barre du bas : 5 onglets sur une seule ligne, chacun avec son icône
+        const tabs = await p.$$eval('.tab', ts => ts.map(t => ({ y: Math.round(t.getBoundingClientRect().top), txt: t.textContent, svg: !!t.querySelector('svg') })));
+        assert.equal(tabs.length, 5);
+        assert.ok(tabs.every(t => t.y === tabs[0].y && t.svg && !t.txt.includes('undefined')), JSON.stringify(tabs));
     }
     assert.deepEqual(p.erreurs, []);
     await p.context().close();
