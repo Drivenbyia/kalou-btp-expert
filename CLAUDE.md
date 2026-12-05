@@ -181,6 +181,7 @@
 | 5.4.1 | #26 | Pièce : « Isoler les murs » et « Doublage placo » grisés l'un par l'autre (laine et placo pas comptés deux fois) ; Toute la maison : pièces à cocher par travail |
 | 5.5.0 | #27 | **Devis et factures** (entreprise individuelle, franchise de TVA) : onglet Devis, devis depuis un chantier ou vide, PDF avec mentions obligatoires, accepté / acompte / facture / avoir / payée, numérotation sans trou, « Mon entreprise » et « Mes prix » dans Réglages |
 | 5.5.1 | #28 | Mise à jour : le service worker redemande toujours les fichiers au serveur (`no-cache`, `reload` à l'installation), barre du bas calée sur le nombre d'onglets — plus de « undefined » ni de style ancien mélangé au nouveau |
+| 5.5.2 | #29 | **Prix vérifiés** : 43 prix par défaut relevés sur castorama.fr le 05/12/2026 (même produit, même conditionnement), les autres inchangés ; sources dans `docs/prix-sources.md`. Leroy Merlin, Point P et Chausson bloquent les robots |
 | 5.0.0 | #20 | Lot 3 : **Isoler un mur ou des rampants** (R visé, 6 isolants comparés, bâti ancien), **Douche à l'italienne**, **Plomberie** par appareil, **Pièce complète** (une saisie → murs, plafond, sol, plinthes) |
 
 Projet en cours chez l'utilisateur : maison en Z (plan ≈ 58 m de tour, 134 m² au sol, 8 angles,
