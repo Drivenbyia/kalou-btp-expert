@@ -6,7 +6,9 @@
 //  - ranger le matériau dans une catégorie (liste de courses)
 //  - donner un prix indicatif (uniquement pour l'option « estimation entreprise »)
 //
-// Prix : repères négoce Dordogne 2026, TTC, modifiables dans Réglages.
+// Prix : repères TTC 2026, modifiables dans Réglages (Mes prix).
+// Lignes « // Castorama 12/2026 » : prix relevé sur castorama.fr le 05/12/2026 (même produit,
+// même conditionnement ; détail dans docs/prix-sources.md). Les autres : repères négoce non revérifiés.
 
 import { fmt, fmtSmart } from '../core/format.js';
 
@@ -41,48 +43,48 @@ export const MATERIAUX = {
     bpe:        { l: 'Béton toupie (BPE)',              cat: 'granulats', base: 'm3', prix: 170 },
 
     // ── Liants & mortiers ────────────────────────────────────────────────
-    ciment:     { l: 'Ciment CEM II/B 32,5',                   cat: 'liants', base: 'kg', pack: { ciment: true, nom: 'sac', noms: 'sacs' }, prix: 9.5 },
+    ciment:     { l: 'Ciment CEM II/B 32,5',                   cat: 'liants', base: 'kg', pack: { ciment: true, nom: 'sac', noms: 'sacs' }, prix: 9.29 }, // Castorama 12/2026
     chaux:      { l: 'Chaux NHL 3,5 (type St-Astier)',       cat: 'liants', base: 'kg', pack: { taille: 35, nom: 'sac', noms: 'sacs' }, prix: 17 },
     chaux_nhl2: { l: 'Chaux NHL 2 (pierre tendre, finition)', cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 15 },
     chaux_nhl5: { l: 'Chaux NHL 5 (gobetis, soubassement)',  cat: 'liants', base: 'kg', pack: { taille: 35, nom: 'sac', noms: 'sacs' }, prix: 18 },
     chaux_cl90: { l: 'Chaux aérienne CL 90 (finition)',      cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 14 },
     liant_chanvre: { l: 'Liant chaux formulé pour chanvre',  cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 22 },
     injection:  { l: 'Crème d\'injection anti-remontées (cartouche 600 ml)', cat: 'liants', base: 'L', pack: { taille: 0.6, nom: 'cartouche', noms: 'cartouches', label: 'de 600 ml' }, prix: 35 },
-    enduit_mono:{ l: 'Enduit monocouche',               cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 13 },
+    enduit_mono:{ l: 'Enduit monocouche',               cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 12.9 }, // Castorama 12/2026
     colle_bloc: { l: 'Mortier-colle joint mince (briques)', cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 13 },
     mortier_sr: { l: 'Mortier sans retrait (calage)',   cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 25 },
     mortier_refr: { l: 'Mortier réfractaire (boisseaux)', cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'seau', noms: 'seaux', label: 'de 25 kg' }, prix: 45 },
     bitume:     { l: 'Enduit bitumineux (murs enterrés)', cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'seau', noms: 'seaux', label: 'de 25 kg' }, prix: 60 },
     enduit_etanche: { l: 'Enduit d\'étanchéité (piscine)', cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 28 },
-    colle_carrelage: { l: 'Mortier-colle C2 (carrelage)',            cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 18 },
+    colle_carrelage: { l: 'Mortier-colle C2 (carrelage)',            cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 13.95 }, // Castorama 12/2026
     joint_carrelage: { l: 'Mortier joint CG2',            cat: 'liants', base: 'kg', pack: { taille: 5,  nom: 'sac', noms: 'sacs' }, prix: 12 },
-    ragreage:   { l: 'Ragréage autolissant P3',            cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 22 },
+    ragreage:   { l: 'Ragréage autolissant P3',            cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 20.64 }, // Castorama 12/2026
 
-    map:        { l: 'Mortier adhésif MAP (doublage collé)', cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 14 },
+    map:        { l: 'Mortier adhésif MAP (doublage collé)', cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 12.5 }, // Castorama 12/2026
     primaire:   { l: 'Primaire d\'accrochage',            cat: 'liants', base: 'kg', pack: { taille: 5, nom: 'bidon', noms: 'bidons', label: 'de 5 kg' }, prix: 35 },
     spec:       { l: 'SPEC : protection à l\'eau sous carrelage', cat: 'liants', base: 'kg', pack: { taille: 7, nom: 'seau', noms: 'seaux', label: 'de 7 kg' }, prix: 85 },
     colle_parquet: { l: 'Colle parquet MS polymère',       cat: 'liants', base: 'kg', pack: { taille: 15, nom: 'seau', noms: 'seaux', label: 'de 15 kg' }, prix: 95 },
     enduit_lissage: { l: 'Enduit de lissage en pâte',      cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'seau', noms: 'seaux', label: 'de 25 kg' }, prix: 40 },
 
     // ── Blocs, briques, pierre ───────────────────────────────────────────
-    parpaing20: { l: 'Agglo creux de 20 (20×20×50)',         cat: 'blocs', base: 'u', prix: 1.9 },
-    angle20:    { l: 'Agglo d\'angle de 20',            cat: 'blocs', base: 'u', prix: 2.4 },
-    parpaing15: { l: 'Agglo creux de 15 (15×20×50)',         cat: 'blocs', base: 'u', prix: 1.6 },
-    angle15:    { l: 'Agglo d\'angle de 15',            cat: 'blocs', base: 'u', prix: 2.0 },
-    parpaing10: { l: 'Agglo de 10 (10×20×50)',     cat: 'blocs', base: 'u', prix: 1.25 },
-    bancher20:  { l: 'Bloc à bancher 20×20×50',         cat: 'blocs', base: 'u', prix: 2.8 },
+    parpaing20: { l: 'Agglo creux de 20 (20×20×50)',         cat: 'blocs', base: 'u', prix: 1.29 }, // Castorama 12/2026
+    angle20:    { l: 'Agglo d\'angle de 20',            cat: 'blocs', base: 'u', prix: 2.59 }, // Castorama 12/2026
+    parpaing15: { l: 'Agglo creux de 15 (15×20×50)',         cat: 'blocs', base: 'u', prix: 1.34 }, // Castorama 12/2026
+    angle15:    { l: 'Agglo d\'angle de 15',            cat: 'blocs', base: 'u', prix: 2.59 }, // Castorama 12/2026
+    parpaing10: { l: 'Agglo de 10 (10×20×50)',     cat: 'blocs', base: 'u', prix: 1.19 }, // Castorama 12/2026
+    bancher20:  { l: 'Bloc à bancher 20×20×50',         cat: 'blocs', base: 'u', prix: 2.49 }, // Castorama 12/2026
     brique20:   { l: 'Brique rectifiée de 20 (50×20×31,4)', cat: 'blocs', base: 'u', prix: 2.9 },
     monomur30:  { l: 'Brique monomur 30 (25×30×24,9)',  cat: 'blocs', base: 'u', prix: 5.9 },
     bloc_u:     { l: 'Bloc U / bloc chaînage 20',        cat: 'blocs', base: 'u', prix: 3.2 },
-    planelle:   { l: 'Planelle (rive de plancher)',      cat: 'blocs', base: 'u', prix: 1.7 },
+    planelle:   { l: 'Planelle (rive de plancher)',      cat: 'blocs', base: 'u', prix: 2.49 }, // Castorama 12/2026
     moellon:    { l: 'Pierre / moellons du pays',        cat: 'blocs', base: 'T', prix: 180 },
     chaperon:   { l: 'Chaperon de mur (50 cm)',          cat: 'blocs', base: 'u', prix: 6.5 },
     paves:      { l: 'Pavés ou dalles extérieures',      cat: 'blocs', base: 'm2', prix: 25 },
     bordure:    { l: 'Bordure béton (1 m)',              cat: 'blocs', base: 'u', prix: 6 },
 
     // ── Acier, linteaux, plancher ────────────────────────────────────────
-    arm_semelle:{ l: 'Semelle filante armée préfa (6 m)',   cat: 'acier', base: 'u', prix: 22 },
-    arm_chainage:{ l: 'Chaînage préfa 4 HA (6 m)', cat: 'acier', base: 'u', prix: 13 },
+    arm_semelle:{ l: 'Semelle filante armée préfa (6 m)',   cat: 'acier', base: 'u', prix: 21.9 }, // Castorama 12/2026
+    arm_chainage:{ l: 'Chaînage préfa 4 HA (6 m)', cat: 'acier', base: 'u', prix: 25.9 }, // Castorama 12/2026
     fer10:      { l: 'Fer HA Ø10 (barre de 6 m)',        cat: 'acier', base: 'u', prix: 11 },
     fer12:      { l: 'Fer HA Ø12 (barre de 6 m)',        cat: 'acier', base: 'u', prix: 15 },
     etrier:     { l: 'Cadre / étrier HA6 façonné',        cat: 'acier', base: 'u', prix: 0.9 },
@@ -103,12 +105,12 @@ export const MATERIAUX = {
 
     // ── Bois / charpente ─────────────────────────────────────────────────
     fermette:   { l: 'Fermette industrielle (sur mesure)', cat: 'bois', base: 'u', prix: 120 },
-    chevron:    { l: 'Chevron (63×75 à 75×100)',          cat: 'bois', base: 'ml', prix: 5.5 },
+    chevron:    { l: 'Chevron (63×75 à 75×100)',          cat: 'bois', base: 'ml', prix: 2.32 }, // Castorama 12/2026
     panne:      { l: 'Panne (≈ 100×220)',                 cat: 'bois', base: 'ml', prix: 20 },
     ferme:      { l: 'Ferme traditionnelle (charpentier)', cat: 'bois', base: 'u', prix: 550 },
     fixation_ch:{ l: 'Équerres / connecteurs de charpente', cat: 'bois', base: 'u', prix: 1.5 },
-    liteau:     { l: 'Liteau 27×40',                      cat: 'bois', base: 'ml', prix: 0.9 },
-    contreliteau:{ l: 'Contre-liteau 27×40',              cat: 'bois', base: 'ml', prix: 0.9 },
+    liteau:     { l: 'Liteau 27×40',                      cat: 'bois', base: 'ml', prix: 0.75 }, // Castorama 12/2026
+    contreliteau:{ l: 'Contre-liteau 27×40',              cat: 'bois', base: 'ml', prix: 0.75 }, // Castorama 12/2026
     planche:    { l: 'Planche de coffrage',               cat: 'bois', base: 'ml', prix: 3 },
     contreplaque: { l: 'Contreplaqué de coffrage',         cat: 'bois', base: 'm2', prix: 14 },
     osb:        { l: 'Dalle OSB 3 rainure-languette (2,05 × 0,675 m)', cat: 'bois', base: 'u', prix: 22 },
@@ -120,10 +122,10 @@ export const MATERIAUX = {
     bloc_porte: { l: 'Bloc-porte intérieur (huisserie + porte)', cat: 'bois', base: 'u', prix: 110 },
     poignee:    { l: 'Ensemble poignée + serrure',       cat: 'bois', base: 'u', prix: 20 },
     chambranle: { l: 'Kit chambranle (une face)',        cat: 'bois', base: 'u', prix: 18 },
-    mousse_pu:  { l: 'Mousse PU (bombe)',                cat: 'bois', base: 'u', prix: 9 },
+    mousse_pu:  { l: 'Mousse PU (bombe)',                cat: 'bois', base: 'u', prix: 6.99 }, // Castorama 12/2026
 
     // ── Couverture & zinguerie ───────────────────────────────────────────
-    ecran:      { l: 'Écran sous-toiture HPV',            cat: 'couverture', base: 'm2', pack: { taille: 75, nom: 'rouleau', noms: 'rouleaux', label: 'de 75 m²' }, prix: 120 },
+    ecran:      { l: 'Écran sous-toiture HPV',            cat: 'couverture', base: 'm2', pack: { taille: 75, nom: 'rouleau', noms: 'rouleaux', label: 'de 75 m²' }, prix: 97.61 }, // Castorama 12/2026
     tuile_meca: { l: 'Tuile romane (emboîtement)',       cat: 'couverture', base: 'u', prix: 1.4 },
     tuile_gm:   { l: 'Tuile mécanique grand moule',      cat: 'couverture', base: 'u', prix: 1.5 },
     tuile_canal:{ l: 'Tuile canal (courants + chapeaux)',   cat: 'couverture', base: 'u', prix: 0.95 },
@@ -141,25 +143,25 @@ export const MATERIAUX = {
     crochet:    { l: 'Crochets de gouttière',             cat: 'couverture', base: 'u', prix: 2.5 },
 
     // ── Plâtrerie & isolation ────────────────────────────────────────────
-    ba13:       { l: 'Plaque BA13 standard',              cat: 'platrerie', base: 'u', prix: 9.5 },
-    ba13_h1:    { l: 'Plaque BA13 H1 hydrofuge (verte)',  cat: 'platrerie', base: 'u', prix: 13 },
-    ba13_phon:  { l: 'Plaque BA13 phonique',              cat: 'platrerie', base: 'u', prix: 14 },
+    ba13:       { l: 'Plaque BA13 standard',              cat: 'platrerie', base: 'u', prix: 8.37 }, // Castorama 12/2026
+    ba13_h1:    { l: 'Plaque BA13 H1 hydrofuge (verte)',  cat: 'platrerie', base: 'u', prix: 20.9 }, // Castorama 12/2026
+    ba13_phon:  { l: 'Plaque BA13 phonique',              cat: 'platrerie', base: 'u', prix: 20.9 }, // Castorama 12/2026
     doublage_colle: { l: 'Doublage collé PSE graphite + plâtre (type Placomur)', cat: 'platrerie', base: 'u', prix: 32 },
-    rail:       { l: 'Rail R48 (3 m) Placostil / Prégymétal',                    cat: 'platrerie', base: 'u', prix: 4.5 },
+    rail:       { l: 'Rail R48 (3 m) Placostil / Prégymétal',                    cat: 'platrerie', base: 'u', prix: 3.99 }, // Castorama 12/2026
     montant:    { l: 'Montant M48',                       cat: 'platrerie', base: 'u', prix: 5 },
     rail70:     { l: 'Rail R70 (3 m)',                    cat: 'platrerie', base: 'u', prix: 6 },
     montant70:  { l: 'Montant M70',                       cat: 'platrerie', base: 'u', prix: 7 },
     eclisse:    { l: 'Éclisse F530',                      cat: 'platrerie', base: 'u', prix: 0.5 },
     appui_doublage: { l: 'Appui intermédiaire de doublage (type Optima)', cat: 'platrerie', base: 'u', prix: 1.2 },
-    fourrure:   { l: 'Fourrure F530 (3 m)',               cat: 'platrerie', base: 'u', prix: 3.8 },
+    fourrure:   { l: 'Fourrure F530 (3 m)',               cat: 'platrerie', base: 'u', prix: 3.99 }, // Castorama 12/2026
     suspente:   { l: 'Suspente F530 (pivot ou étrier)',    cat: 'platrerie', base: 'u', prix: 0.7 },
     corniere:   { l: 'Cornière de rive / lisse U (3 m)',    cat: 'platrerie', base: 'u', prix: 2.8 },
     vis_placo35:{ l: 'Vis plaque TTPC 35 (2e plaque)',    cat: 'platrerie', base: 'u', pack: { taille: 1000, nom: 'boîte', noms: 'boîtes', label: 'de 1000' }, prix: 22 },
     fixation:   { l: 'Chevilles à frapper / vis de fixation', cat: 'platrerie', base: 'u', pack: { taille: 100, nom: 'boîte', noms: 'boîtes', label: 'de 100' }, prix: 12 },
-    vis_placo:  { l: 'Vis plaque TTPC 25',                cat: 'platrerie', base: 'u', pack: { taille: 1000, nom: 'boîte', noms: 'boîtes', label: 'de 1000' }, prix: 18 },
-    bande:      { l: 'Bande à joint papier',              cat: 'platrerie', base: 'ml', pack: { taille: 150, nom: 'rouleau', noms: 'rouleaux', label: 'de 150 m' }, prix: 9 },
+    vis_placo:  { l: 'Vis plaque TTPC 25',                cat: 'platrerie', base: 'u', pack: { taille: 1000, nom: 'boîte', noms: 'boîtes', label: 'de 1000' }, prix: 18.99 }, // Castorama 12/2026
+    bande:      { l: 'Bande à joint papier',              cat: 'platrerie', base: 'ml', pack: { taille: 150, nom: 'rouleau', noms: 'rouleaux', label: 'de 150 m' }, prix: 5.99 }, // Castorama 12/2026
     bande_armee:{ l: 'Bande armée (angles sortants)',     cat: 'platrerie', base: 'ml', pack: { taille: 30, nom: 'rouleau', noms: 'rouleaux', label: 'de 30 m' }, prix: 14 },
-    enduit_joint:{ l: 'Enduit à joint en poudre',                   cat: 'platrerie', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 28 },
+    enduit_joint:{ l: 'Enduit à joint en poudre',                   cat: 'platrerie', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 42.9 }, // Castorama 12/2026
     laine_mur:  { l: 'Laine minérale de doublage (panneau semi-rigide)', cat: 'platrerie', base: 'm2', prix: 9 },
     laine_cloison:{ l: 'Laine de verre pour cloison (rouleau)', cat: 'platrerie', base: 'm2', prix: 4 },
     laine_combles:{ l: 'Laine minérale en rouleau',  cat: 'platrerie', base: 'm2', prix: 13 },
@@ -168,7 +170,7 @@ export const MATERIAUX = {
     souffle_ouate: { l: 'Ouate de cellulose à souffler',  cat: 'platrerie', base: 'kg', pack: { taille: 12.5, nom: 'sac', noms: 'sacs', label: 'de 12,5 kg' }, prix: 13 },
     pige:       { l: 'Piges graduées (combles soufflés)', cat: 'platrerie', base: 'u', prix: 1 },
     rehausse:   { l: 'Rehausse de trappe de visite',      cat: 'platrerie', base: 'u', prix: 25 },
-    pare_vapeur:{ l: 'Membrane pare-vapeur (côté chaud)', cat: 'platrerie', base: 'm2', prix: 1.5 },
+    pare_vapeur:{ l: 'Membrane pare-vapeur (côté chaud)', cat: 'platrerie', base: 'm2', prix: 2 }, // Castorama 12/2026
     adhesif_pv: { l: 'Adhésif pour membrane',             cat: 'platrerie', base: 'ml', pack: { taille: 25, nom: 'rouleau', noms: 'rouleaux', label: 'de 25 m' }, prix: 12 },
     mastic_pv:  { l: 'Mastic pour membrane',              cat: 'platrerie', base: 'u', prix: 11 },
     isolant_chape: { l: 'Isolant sous chape PSE / PU (SC1 a2 Ch)', cat: 'platrerie', base: 'm2', prix: 12 },
@@ -189,8 +191,8 @@ export const MATERIAUX = {
     applique:   { l: 'Applique murale Ø16 × 1/2" (sortie de cloison)', cat: 'plomberie', base: 'u', prix: 6 },
     robinet_arret: { l: 'Robinet d\'arrêt 1/4 de tour 1/2"', cat: 'plomberie', base: 'u', prix: 9 },
     flexible:   { l: 'Flexible inox 1/2" (40 cm)',          cat: 'plomberie', base: 'u', prix: 6 },
-    pvc40:      { l: 'Tube PVC évacuation Ø40',              cat: 'plomberie', base: 'ml', pack: { taille: 2, nom: 'barre', noms: 'barres', label: 'de 2 m' }, prix: 6 },
-    pvc100b:    { l: 'Tube PVC évacuation Ø100 (WC, chute)', cat: 'plomberie', base: 'ml', pack: { taille: 2, nom: 'barre', noms: 'barres', label: 'de 2 m' }, prix: 12 },
+    pvc40:      { l: 'Tube PVC évacuation Ø40',              cat: 'plomberie', base: 'ml', pack: { taille: 2, nom: 'barre', noms: 'barres', label: 'de 2 m' }, prix: 6.49 }, // Castorama 12/2026
+    pvc100b:    { l: 'Tube PVC évacuation Ø100 (WC, chute)', cat: 'plomberie', base: 'ml', pack: { taille: 2, nom: 'barre', noms: 'barres', label: 'de 2 m' }, prix: 8.49 }, // Castorama 12/2026
     coude40:    { l: 'Coude PVC Ø40 (45° ou 87°)',           cat: 'plomberie', base: 'u', prix: 1.5 },
     coude100:   { l: 'Coude PVC Ø100 (45° ou 87°)',          cat: 'plomberie', base: 'u', prix: 4 },
     manchon40:  { l: 'Manchon PVC Ø40',                      cat: 'plomberie', base: 'u', prix: 1 },
@@ -212,17 +214,17 @@ export const MATERIAUX = {
     per20:      { l: 'Tube PER ou multicouche Ø20 (arrivée, chauffe-eau)', cat: 'plomberie', base: 'ml', prix: 3 },
     culotte:    { l: 'Culotte / té de raccordement PVC',     cat: 'plomberie', base: 'u', prix: 5 },
     robinet_ext:{ l: 'Robinet extérieur antigel (ou robinet + purge)', cat: 'plomberie', base: 'u', prix: 35 },
-    groupe_secu:{ l: 'Groupe de sécurité de chauffe-eau',    cat: 'plomberie', base: 'u', prix: 25 },
+    groupe_secu:{ l: 'Groupe de sécurité de chauffe-eau',    cat: 'plomberie', base: 'u', prix: 16.5 }, // Castorama 12/2026
     raccord_dielec: { l: 'Raccord diélectrique 3/4"',       cat: 'plomberie', base: 'u', prix: 8 },
     siphon_groupe: { l: 'Siphon / entonnoir de groupe de sécurité', cat: 'plomberie', base: 'u', prix: 8 },
     colle_s1:   { l: 'Mortier-colle C2 S1 (natte, grands carreaux)', cat: 'liants', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 24 },
 
     // ── Électricité (NF C 15-100) & ventilation ──────────────────────────
-    icta_15:    { l: 'Gaine ICTA Ø16 préfilée 3G1,5 (éclairage)',   cat: 'elec', base: 'ml', pack: { taille: 100, nom: 'couronne', noms: 'couronnes', label: 'de 100 m' }, prix: 75 },
-    icta_25:    { l: 'Gaine ICTA Ø20 préfilée 3G2,5 (prises)',      cat: 'elec', base: 'ml', pack: { taille: 100, nom: 'couronne', noms: 'couronnes', label: 'de 100 m' }, prix: 110 },
+    icta_15:    { l: 'Gaine ICTA Ø16 préfilée 3G1,5 (éclairage)',   cat: 'elec', base: 'ml', pack: { taille: 100, nom: 'couronne', noms: 'couronnes', label: 'de 100 m' }, prix: 99.9 }, // Castorama 12/2026
+    icta_25:    { l: 'Gaine ICTA Ø20 préfilée 3G2,5 (prises)',      cat: 'elec', base: 'ml', pack: { taille: 100, nom: 'couronne', noms: 'couronnes', label: 'de 100 m' }, prix: 164.9 }, // Castorama 12/2026
     icta_6:     { l: 'Gaine ICTA Ø25 + fils 3 × 6 mm²', cat: 'elec', base: 'ml', prix: 5 },
-    cable_15:   { l: 'Câble R2V 3G1,5 (apparent, sous moulure)',    cat: 'elec', base: 'ml', pack: { taille: 50, nom: 'couronne', noms: 'couronnes', label: 'de 50 m' }, prix: 45 },
-    cable_25:   { l: 'Câble R2V 3G2,5 (apparent, sous moulure)',    cat: 'elec', base: 'ml', pack: { taille: 50, nom: 'couronne', noms: 'couronnes', label: 'de 50 m' }, prix: 70 },
+    cable_15:   { l: 'Câble R2V 3G1,5 (apparent, sous moulure)',    cat: 'elec', base: 'ml', pack: { taille: 50, nom: 'couronne', noms: 'couronnes', label: 'de 50 m' }, prix: 48.9 }, // Castorama 12/2026
+    cable_25:   { l: 'Câble R2V 3G2,5 (apparent, sous moulure)',    cat: 'elec', base: 'ml', pack: { taille: 50, nom: 'couronne', noms: 'couronnes', label: 'de 50 m' }, prix: 73.9 }, // Castorama 12/2026
     moulure:    { l: 'Moulure / goulotte PVC (2 m)',                 cat: 'elec', base: 'ml', pack: { taille: 2, nom: 'barre', noms: 'barres', label: 'de 2 m' }, prix: 4 },
     boite_placo:{ l: 'Boîte d\'encastrement placo Ø67',              cat: 'elec', base: 'u', prix: 0.8 },
     boite_sceller: { l: 'Boîte d\'encastrement à sceller (maçonnerie)', cat: 'elec', base: 'u', prix: 0.6 },
@@ -230,7 +232,7 @@ export const MATERIAUX = {
     boite_derivation: { l: 'Boîte de dérivation',                    cat: 'elec', base: 'u', prix: 4 },
     wago:       { l: 'Bornes de connexion automatiques (type Wago)', cat: 'elec', base: 'u', pack: { taille: 50, nom: 'boîte', noms: 'boîtes', label: 'de 50' }, prix: 15 },
     fil15:      { l: 'Fil H07V-U 1,5 mm² (navettes, retours)',  cat: 'elec', base: 'ml', pack: { taille: 100, nom: 'couronne', noms: 'couronnes', label: 'de 100 m' }, prix: 25 },
-    cable_6:    { l: 'Câble R2V 3G6',                             cat: 'elec', base: 'ml', prix: 6 },
+    cable_6:    { l: 'Câble R2V 3G6',                             cat: 'elec', base: 'ml', prix: 3.7 }, // Castorama 12/2026
     cable_4:    { l: 'Câble R2V 3G4',                             cat: 'elec', base: 'ml', prix: 4 },
     cable_10:   { l: 'Câble R2V 3G10',                            cat: 'elec', base: 'ml', prix: 9 },
     icta_4:     { l: 'Gaine ICTA Ø25 + fils 3 × 4 mm²',           cat: 'elec', base: 'ml', prix: 4 },
@@ -241,7 +243,7 @@ export const MATERIAUX = {
     sectionneur:{ l: 'Interrupteur de coupure étanche (près de l\'unité extérieure)', cat: 'elec', base: 'u', prix: 25 },
     prise_ve:   { l: 'Prise renforcée véhicule électrique (type Green\'Up)', cat: 'elec', base: 'u', prix: 70 },
     boitier_saillie: { l: 'Cadre / boîtier en saillie (pose apparente)', cat: 'elec', base: 'u', prix: 3 },
-    platre:     { l: 'Plâtre gros (rebouchage des saignées)',     cat: 'elec', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 12 },
+    platre:     { l: 'Plâtre gros (rebouchage des saignées)',     cat: 'elec', base: 'kg', pack: { taille: 25, nom: 'sac', noms: 'sacs' }, prix: 12.5 }, // Castorama 12/2026
     disj2:      { l: 'Disjoncteur 2 A (VMC, commande de contacteur)', cat: 'elec', base: 'u', prix: 9 },
     contacteur: { l: 'Contacteur jour/nuit 20 A (chauffe-eau)',   cat: 'elec', base: 'u', prix: 25 },
     bornier_terre: { l: 'Bornier (barrette) de terre du tableau', cat: 'elec', base: 'u', prix: 6 },
@@ -250,15 +252,15 @@ export const MATERIAUX = {
     barrette_terre: { l: 'Barrette de mesure de terre',           cat: 'elec', base: 'u', prix: 10 },
     fil_vj4:    { l: 'Fil vert-jaune 4 mm² (liaison équipotentielle)', cat: 'elec', base: 'ml', prix: 1.2 },
     collier_terre: { l: 'Collier de mise à la terre',             cat: 'elec', base: 'u', prix: 3 },
-    prise:      { l: 'Prise 16 A 2P+T',                             cat: 'elec', base: 'u', prix: 6 },
+    prise:      { l: 'Prise 16 A 2P+T',                             cat: 'elec', base: 'u', prix: 4.99 }, // Castorama 12/2026
     inter:      { l: 'Interrupteur (simple ou va-et-vient)',         cat: 'elec', base: 'u', prix: 6 },
     douille:    { l: 'Douille DCL + fiche (point lumineux)',         cat: 'elec', base: 'u', prix: 4 },
     sortie_cable: { l: 'Sortie de câble 20 A / 32 A',               cat: 'elec', base: 'u', prix: 8 },
-    disj16:     { l: 'Disjoncteur 16 A (éclairage, chauffage)',                 cat: 'elec', base: 'u', prix: 9 },
-    disj20:     { l: 'Disjoncteur 20 A (prises, circuits spécialisés)', cat: 'elec', base: 'u', prix: 9 },
+    disj16:     { l: 'Disjoncteur 16 A (éclairage, chauffage)',                 cat: 'elec', base: 'u', prix: 8.99 }, // Castorama 12/2026
+    disj20:     { l: 'Disjoncteur 20 A (prises, circuits spécialisés)', cat: 'elec', base: 'u', prix: 8.99 }, // Castorama 12/2026
     disj32:     { l: 'Disjoncteur 32 A (plaque, pompe à chaleur)',         cat: 'elec', base: 'u', prix: 12 },
-    diff_ac:    { l: 'Interrupteur différentiel 40 A 30 mA type AC', cat: 'elec', base: 'u', prix: 35 },
-    diff_a:     { l: 'Interrupteur différentiel 40 A 30 mA type A',  cat: 'elec', base: 'u', prix: 55 },
+    diff_ac:    { l: 'Interrupteur différentiel 40 A 30 mA type AC', cat: 'elec', base: 'u', prix: 52.9 }, // Castorama 12/2026
+    diff_a:     { l: 'Interrupteur différentiel 40 A 30 mA type A',  cat: 'elec', base: 'u', prix: 69.9 }, // Castorama 12/2026
     tableau:    { l: 'Tableau électrique (rangées de 13 modules)',   cat: 'elec', base: 'u', prix: 60 },
     peigne:     { l: 'Peigne de raccordement (rangée)',              cat: 'elec', base: 'u', prix: 8 },
     vmc_caisson:{ l: 'Caisson VMC simple flux',                      cat: 'elec', base: 'u', prix: 120 },
@@ -304,7 +306,7 @@ export const MATERIAUX = {
     regard:     { l: 'Regard de visite (PVC ou béton)',    cat: 'divers', base: 'u', prix: 35 },
     pvc100:     { l: 'Tuyau PVC Ø100 (évacuation)',         cat: 'divers', base: 'ml', prix: 4.5 },
     barbacane:  { l: 'Barbacane (tube PVC Ø50)',            cat: 'divers', base: 'u', prix: 2 },
-    fosse:      { l: 'Fosse toutes eaux',                   cat: 'divers', base: 'u', prix: 1100 },
+    fosse:      { l: 'Fosse toutes eaux',                   cat: 'divers', base: 'u', prix: 799.9 }, // Castorama 12/2026
     boisseau:   { l: 'Boisseau de conduit de fumée',        cat: 'divers', base: 'u', prix: 22 },
     chapeau:    { l: 'Chapeau / sortie de souche',          cat: 'divers', base: 'u', prix: 90 },
     echaf:      { l: 'Échafaudage (location)',              cat: 'divers', base: 'm2', prix: 3 },
